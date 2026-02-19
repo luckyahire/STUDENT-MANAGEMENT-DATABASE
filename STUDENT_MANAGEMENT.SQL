@@ -1,143 +1,110 @@
-CREATE DATABASE  IF NOT EXISTS `student_db` /*!40100 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci */ /*!80016 DEFAULT ENCRYPTION='N' */;
-USE `student_db`;
--- MySQL dump 10.13  Distrib 8.0.44, for Win64 (x86_64)
---
--- Host: localhost    Database: student_db
--- ------------------------------------------------------
--- Server version	8.0.44
+create database student_db;                                          
+use student_db;
+                                                                   
+create table students(
+student_id int primary key auto_increment,
+name varchar(50),
+city varchar(50),
+age int
+);
 
-/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
-/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
-/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
-/*!50503 SET NAMES utf8 */;
-/*!40103 SET @OLD_TIME_ZONE=@@TIME_ZONE */;
-/*!40103 SET TIME_ZONE='+00:00' */;
-/*!40014 SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0 */;
-/*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
-/*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
-/*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
+insert into students
+(name,city,age)
+values
+("rahul","mumbai",20), 
+("neha","pune",22),
+("amit","delhi",21),
+("sara","mumbai",23),
+("vikas","delhi",24);
 
---
--- Table structure for table `courses`
---
+create table courses(
+course_id int primary key auto_increment,
+course_name varchar(50),
+fees int
+);
 
-DROP TABLE IF EXISTS `courses`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `courses` (
-  `course_id` int NOT NULL AUTO_INCREMENT,
-  `course_name` varchar(50) DEFAULT NULL,
-  `fees` int DEFAULT NULL,
-  PRIMARY KEY (`course_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
+insert into courses
+(course_name,fees)
+values
+("sql",5000),
+("python",7000),
+("java",6500),
+("excel",3000);
 
---
--- Dumping data for table `courses`
---
+create table enrollments(
+enroll_id int primary key auto_increment,
+student_id int,
+course_id int,
+marks int,
+foreign key(student_id) references students(student_id),
+foreign key(course_id) references courses(course_id)
+);
 
-LOCK TABLES `courses` WRITE;
-/*!40000 ALTER TABLE `courses` DISABLE KEYS */;
-INSERT INTO `courses` VALUES (1,'sql',5000),(2,'python',7000),(3,'java',6500),(4,'excel',3000);
-/*!40000 ALTER TABLE `courses` ENABLE KEYS */;
-UNLOCK TABLES;
+insert into enrollments
+(student_id,course_id,marks)
+values
+(1,1,85),
+(1,2,78),
+(2,1,90),
+(3,3,70),
+(4,2,88),
+(5,4,60);
 
---
--- Table structure for table `enrollments`
---
+select * from enrollments;
 
-DROP TABLE IF EXISTS `enrollments`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `enrollments` (
-  `enroll_id` int NOT NULL AUTO_INCREMENT,
-  `student_id` int DEFAULT NULL,
-  `course_id` int DEFAULT NULL,
-  `marks` int DEFAULT NULL,
-  PRIMARY KEY (`enroll_id`),
-  KEY `student_id` (`student_id`),
-  KEY `course_id` (`course_id`),
-  CONSTRAINT `enrollments_ibfk_1` FOREIGN KEY (`student_id`) REFERENCES `students` (`student_id`),
-  CONSTRAINT `enrollments_ibfk_2` FOREIGN KEY (`course_id`) REFERENCES `courses` (`course_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
+-- INNER JOIN STUDENT+COURSE+MARKS
 
---
--- Dumping data for table `enrollments`
---
+select s.name,c.course_name,e.marks
+from enrollments e
+ join students s on e.student_id = s.student_id
+ join courses c on e.course_id = c.course_id;
 
-LOCK TABLES `enrollments` WRITE;
-/*!40000 ALTER TABLE `enrollments` DISABLE KEYS */;
-INSERT INTO `enrollments` VALUES (1,1,1,85),(2,1,2,78),(3,2,1,90),(4,3,3,70),(5,4,2,88),(6,5,4,60);
-/*!40000 ALTER TABLE `enrollments` ENABLE KEYS */;
-UNLOCK TABLES;
+-- --STUDENTS FROM MUMBAI--
 
---
--- Temporary view structure for view `student_report`
---
+SELECT NAME FROM STUDENTS
+WHERE CITY = "MUMBAI";
 
-DROP TABLE IF EXISTS `student_report`;
-/*!50001 DROP VIEW IF EXISTS `student_report`*/;
-SET @saved_cs_client     = @@character_set_client;
-/*!50503 SET character_set_client = utf8mb4 */;
-/*!50001 CREATE VIEW `student_report` AS SELECT 
- 1 AS `name`,
- 1 AS `course_name`,
- 1 AS `marks`*/;
-SET character_set_client = @saved_cs_client;
+-- 	 STUDENT NAME COURSE NAME  AVG MARKS 
 
---
--- Table structure for table `students`
---
+select course_name,count(e.marks)
+from enrollments e
+inner join students s on e.student_id = s.student_id           
+inner join courses c on e.course_id = c.course_id
+group by course_name;
 
-DROP TABLE IF EXISTS `students`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `students` (
-  `student_id` int NOT NULL AUTO_INCREMENT,
-  `name` varchar(50) DEFAULT NULL,
-  `city` varchar(50) DEFAULT NULL,
-  `age` int DEFAULT NULL,
-  PRIMARY KEY (`student_id`),
-  KEY `idx_student_name` (`name`)
-) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
+select * from students,courses,enrollments;
 
---
--- Dumping data for table `students`
---
+-- highesht marks subquery
 
-LOCK TABLES `students` WRITE;
-/*!40000 ALTER TABLE `students` DISABLE KEYS */;
-INSERT INTO `students` VALUES (1,'rahul','mumbai',20),(2,'neha','pune',22),(3,'amit','delhi',21),(4,'sara','mumbai',23),(5,'vikas','delhi',24);
-/*!40000 ALTER TABLE `students` ENABLE KEYS */;
-UNLOCK TABLES;
+select s.name , e.marks
+from students s
+inner join enrollments e on s.student_id = e.student_id
+where e.marks = (select max(marks) from enrollments);
 
---
--- Final view structure for view `student_report`
---
+-- student without any course
 
-/*!50001 DROP VIEW IF EXISTS `student_report`*/;
-/*!50001 SET @saved_cs_client          = @@character_set_client */;
-/*!50001 SET @saved_cs_results         = @@character_set_results */;
-/*!50001 SET @saved_col_connection     = @@collation_connection */;
-/*!50001 SET character_set_client      = utf8mb4 */;
-/*!50001 SET character_set_results     = utf8mb4 */;
-/*!50001 SET collation_connection      = utf8mb4_0900_ai_ci */;
-/*!50001 CREATE ALGORITHM=UNDEFINED */
-/*!50013 DEFINER=`root`@`localhost` SQL SECURITY DEFINER */
-/*!50001 VIEW `student_report` AS select `s`.`name` AS `name`,`c`.`course_name` AS `course_name`,`e`.`marks` AS `marks` from ((`enrollments` `e` join `students` `s` on((`e`.`student_id` = `s`.`student_id`))) join `courses` `c` on((`e`.`course_id` = `c`.`course_id`))) */;
-/*!50001 SET character_set_client      = @saved_cs_client */;
-/*!50001 SET character_set_results     = @saved_cs_results */;
-/*!50001 SET collation_connection      = @saved_col_connection */;
-/*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
+select s.name 
+from students s
+left join enrollments e on s.student_id = e.student_id
+where e.enroll_id is null;
+  
+ --  view create report view
+ 
+create view student_report as
+select s.name,c.course_name,e.marks
+from enrollments e
+join students s on e.student_id = s.student_id
+join courses c on e.course_id = c.course_id;
 
-/*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
-/*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
-/*!40014 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS */;
-/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
-/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
-/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
-/*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
+select * from student_report;
 
--- Dump completed on 2026-02-19 12:27:15
+-- index concept
+
+create index idx_student_name
+on students(name);
+
+-- average marks on eachb subject
+
+select course_id, avg(marks)
+from enrollments
+group by course_id;
